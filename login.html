@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ANONIX-GUARD — Access Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--surface:#090d1a;--panel:#0c1020;--border:#162038;--accent:#00f5ff;--accent2:#0055ff;--danger:#ff2244;--success:#00ff88;--warn:#ffaa00;--text:#b8cce0;--dim:#3a5070;--cp:#f5e642;--cp2:#ff2d78;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;position:relative;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:999;}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,245,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.02) 1px,transparent 1px);background-size:44px 44px;animation:gdrift 25s linear infinite;}
+@keyframes gdrift{from{background-position:0 0}to{background-position:44px 44px}}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;}
+.orb1{width:600px;height:600px;background:rgba(0,85,255,.09);top:-150px;left:-150px;animation:o1 14s ease-in-out infinite;}
+.orb2{width:400px;height:400px;background:rgba(0,245,255,.06);bottom:-100px;right:-100px;animation:o2 11s ease-in-out infinite;}
+.orb3{width:280px;height:280px;background:rgba(255,45,120,.05);top:40%;left:60%;animation:o3 9s ease-in-out infinite;}
+@keyframes o1{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+@keyframes o2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,-20px)}}
+@keyframes o3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.3)}}
+.cdeco{position:fixed;width:140px;height:140px;z-index:1;opacity:.12;}
+.cdeco.tl{top:0;left:0;border-top:2px solid var(--accent);border-left:2px solid var(--accent);}
+.cdeco.tr{top:0;right:0;border-top:2px solid var(--accent);border-right:2px solid var(--accent);}
+.cdeco.bl{bottom:0;left:0;border-bottom:2px solid var(--cp2);border-left:2px solid var(--cp2);}
+.cdeco.br{bottom:0;right:0;border-bottom:2px solid var(--cp2);border-right:2px solid var(--cp2);}
+.particles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;opacity:0;animation:rise linear infinite;}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(0)}10%{opacity:1}90%{opacity:.2}100%{opacity:0;transform:translateY(-100vh) scale(1)}}
+.wrap{position:relative;z-index:10;width:100%;max-width:430px;padding:18px;}
+.sys-status{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--success);}
+.sys-dot{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.live-clock{text-align:center;font-family:'Orbitron',monospace;font-size:11px;color:rgba(0,245,255,.45);letter-spacing:3px;margin-bottom:22px;}
+.logo-wrap{text-align:center;margin-bottom:26px;}
+.logo-icon{width:68px;height:68px;margin:0 auto 12px;background:linear-gradient(135deg,#001844,#002288);border:1px solid rgba(0,245,255,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 40px rgba(0,85,255,.3),inset 0 0 20px rgba(0,245,255,.05);animation:ipulse 3s ease-in-out infinite;}
+@keyframes ipulse{0%,100%{box-shadow:0 0 40px rgba(0,85,255,.3)}50%{box-shadow:0 0 70px rgba(0,245,255,.5),0 0 120px rgba(0,85,255,.2)}}
+.logo-name{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;letter-spacing:5px;background:linear-gradient(90deg,var(--accent),var(--cp),var(--cp2),var(--accent));background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:lshift 5s linear infinite;}
+@keyframes lshift{to{background-position:300% center}}
+.logo-sub{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--dim);margin-top:4px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:0 0 60px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,245,255,.02);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--cp),transparent);opacity:.6;}
+.card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cp2),transparent);opacity:.3;}
+.tabs{display:flex;background:var(--panel);border-radius:8px;padding:3px;margin-bottom:22px;border:1px solid var(--border);}
+.tab{flex:1;padding:10px;border:none;border-radius:6px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .25s;background:transparent;color:var(--dim);}
+.tab.active{background:linear-gradient(135deg,#004,#0033aa);color:var(--accent);box-shadow:0 0 18px rgba(0,85,255,.3),inset 0 0 0 1px rgba(0,245,255,.12);}
+.form-section{display:none;}
+.form-section.active{display:block;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.form-group{margin-bottom:14px;}
+.flabel{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:5px;}
+.iw{position:relative;}
+.iico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;z-index:1;}
+input[type=text],input[type=email],input[type=password]{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:11px 12px 11px 38px;border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;transition:all .2s;outline:none;}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,245,255,.06);}
+input::placeholder{color:var(--dim);}
+input.err{border-color:var(--danger);}
+.pwt{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--dim);font-size:15px;transition:color .2s;z-index:1;}
+.pwt:hover{color:var(--accent);}
+.str-bar{height:2px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;}
+.str-fill{height:100%;border-radius:2px;transition:all .4s;width:0;}
+.str-lbl{font-size:9px;font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.ferr{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--danger);margin-top:3px;display:none;}
+.ferr.show{display:block;}
+.forgot-row{text-align:right;margin-top:-5px;margin-bottom:11px;}
+.fl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);text-decoration:none;letter-spacing:1px;transition:color .2s;}
+.fl:hover{color:var(--accent);}
+.check-row{display:flex;align-items:center;gap:7px;margin-bottom:13px;}
+.check-row input{width:14px;height:14px;accent-color:var(--accent2);}
+.check-row label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:1px;cursor:pointer;}
+.sbtn{width:100%;padding:12px;border:none;border-radius:8px;margin-top:5px;background:linear-gradient(135deg,#0044cc,#0022aa);color:var(--accent);font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;box-shadow:0 0 18px rgba(0,85,255,.25),inset 0 0 0 1px rgba(0,245,255,.08);}
+.sbtn:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(0,85,255,.5),inset 0 0 0 1px rgba(0,245,255,.18);}
+.sbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.shimmer{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);transform:translateX(-100%);animation:sh 2.5s infinite;}
+@keyframes sh{to{transform:translateX(100%)}}
+.bi{display:flex;align-items:center;justify-content:center;gap:8px;}
+.bspin{width:14px;height:14px;border:2px solid rgba(0,245,255,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{padding:10px 12px;border-radius:7px;margin-top:10px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;display:none;align-items:center;gap:7px;line-height:1.5;}
+.msg.show{display:flex;animation:fi .3s ease;}
+.msg.success{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.16);color:var(--success);}
+.msg.error{background:rgba(255,34,68,.05);border:1px solid rgba(255,34,68,.16);color:var(--danger);}
+.acc-card{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:13px;margin-bottom:14px;display:flex;align-items:center;gap:11px;}
+.acc-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),#002288);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.dz{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,34,68,.1);}
+.dz-title{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--danger);margin-bottom:9px;}
+.dz-desc{font-size:11px;color:var(--dim);margin-bottom:9px;line-height:1.6;}
+.dbtn{width:100%;padding:10px;border:1px solid rgba(255,34,68,.2);background:rgba(255,34,68,.04);color:var(--danger);border-radius:7px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.dbtn:hover{background:rgba(255,34,68,.1);border-color:var(--danger);}
+#delModal{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:600;display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);padding:20px;}
+#delModal.show{display:flex;}
+.del-box{width:100%;max-width:350px;background:var(--surface);border:1px solid rgba(255,34,68,.22);border-radius:14px;overflow:hidden;animation:pop .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.del-hdr{padding:16px 18px 13px;background:rgba(255,34,68,.04);border-bottom:1px solid rgba(255,34,68,.1);}
+.del-title{font-family:'Orbitron',monospace;font-size:12px;color:var(--danger);letter-spacing:2px;}
+.del-body{padding:16px 18px;}
+.del-warn{font-size:12px;color:var(--text);line-height:1.6;margin-bottom:12px;}
+.del-foot{display:flex;gap:8px;margin-top:12px;}
+.dc{flex:1;padding:10px;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:6px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;}
+.dc:hover{border-color:var(--accent);color:var(--accent);}
+.dx{flex:1;padding:10px;border:none;background:linear-gradient(135deg,var(--danger),#880011);color:#fff;border-radius:6px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;}
+.dx:disabled{opacity:.4;cursor:not-allowed;}
+.footer{text-align:center;margin-top:16px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;line-height:2;}
+.sbadges{display:flex;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap;}
+.sb{display:flex;align-items:center;gap:4px;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--dim);}
+.sdot{width:5px;height:5px;border-radius:50%;}
+@media(max-width:480px){.wrap{padding:12px;}.card{padding:18px 14px;}.logo-name{font-size:20px;letter-spacing:3px;}.frow{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<div class="cdeco tl"></div><div class="cdeco tr"></div><div class="cdeco bl"></div><div class="cdeco br"></div>
+<div class="particles" id="particles"></div>
+<div class="wrap">
+  <div class="sys-status"><div class="sys-dot"></div><span>SYSTEM ONLINE · SECURE LINK ACTIVE</span></div>
+  <div class="live-clock" id="clk">--:--:--</div>
+  <div class="logo-wrap">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-name">ANONIX-GUARD</div>
+    <div class="logo-sub">INTELLIGENT SECURITY SYSTEM · v2.0</div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">⬡ LOGIN</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">⬡ REGISTER</button>
+      <button class="tab" id="tab-account" onclick="switchTab('account')">⬡ ACCOUNT</button>
+    </div>
+    <!-- LOGIN -->
+    <div class="form-section active" id="form-login">
+      <div class="form-group"><label class="flabel">USERNAME OR EMAIL</label><div class="iw"><span class="iico">👤</span><input type="text" id="l-user" placeholder="admin or admin@company.com" onkeydown="if(event.key==='Enter')doLogin()"></div></div>
+      <div class="form-group"><label class="flabel">PASSWORD</label><div class="iw"><span class="iico">🔒</span><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"><button class="pwt" onclick="togglePw('l-pass',this)">👁</button></div></div>
+      <div class="forgot-row"><a href="#" class="fl" onclick="showForgot(event)">FORGOT PASSWORD?</a></div>
+      <div class="check-row"><input type="checkbox" id="rem"><label for="rem">REMEMBER THIS DEVICE FOR 30 DAYS</label></div>
+      <button class="sbtn" id="loginBtn" onclick="doLogin()"><div class="shimmer"></div><div class="bi"><span id="loginTxt">ENTER SYSTEM</span><div class="bspin" id="loginSpin"></div></div></button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+    <!-- REGISTER -->
+    <div class="form-section" id="form-register">
+      <div class="frow">
+        <div class="form-group"><label class="flabel">FULL NAME</label><div class="iw"><span class="iico">🪪</span><input type="text" id="r-name" placeholder="John Smith"></div></div>
+        <div class="form-group"><label class="flabel">USERNAME *</label><div class="iw"><span class="iico" style="font-family:monospace;font-weight:700;font-size:14px">@</span><input type="text" id="r-user" placeholder="john123" oninput="checkUser()"></div><div class="ferr" id="r-user-err"></div></div>
+      </div>
+      <div class="form-group"><label class="flabel">EMAIL ADDRESS *</label><div class="iw"><span class="iico">✉️</span><input type="email" id="r-email" placeholder="john@company.com"></div></div>
+      <div class="form-group"><label class="flabel">PASSWORD *</label><div class="iw"><span class="iico">🔒</span><input type="password" id="r-pass" placeholder="Min. 6 characters" oninput="checkStr()"><button class="pwt" onclick="togglePw('r-pass',this)">👁</button></div><div class="str-bar"><div class="str-fill" id="strFill"></div></div><div class="str-lbl" id="strLbl" style="color:var(--dim)"></div></div>
+      <div class="form-group"><label class="flabel">CONFIRM PASSWORD *</label><div class="iw"><span class="iico">🔏</span><input type="password" id="r-conf" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doRegister()"><button class="pwt" onclick="togglePw('r-conf',this)">👁</button></div><div class="ferr" id="r-conf-err"></div></div>
+      <button class="sbtn" id="regBtn" onclick="doRegister()"><div class="shimmer"></div><div class="bi"><span id="regTxt">CREATE ACCOUNT</span><div class="bspin" id="regSpin"></div></div></button>
+      <div class="msg" id="regMsg"></div>
+    </div>
+    <!-- ACCOUNT -->
+    <div class="form-section" id="form-account">
+      <div id="acc-not-logged" style="text-align:center;padding:18px 0"><div style="font-size:38px;margin-bottom:11px">🔐</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;line-height:2">LOG IN FIRST TO<br>MANAGE YOUR ACCOUNT</div><button class="sbtn" style="margin-top:14px" onclick="switchTab('login')">GO TO LOGIN</button></div>
+      <div id="acc-logged" style="display:none">
+        <div class="acc-card"><div class="acc-av">👤</div><div><div id="acc-name" style="font-weight:600;font-size:14px;color:var(--text)">—</div><div id="acc-email" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:3px">—</div><span style="background:rgba(0,255,136,.07);color:var(--success);border:1px solid rgba(0,255,136,.16);padding:2px 7px;border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:8px;margin-top:5px;display:inline-block">● ACTIVE</span></div></div>
+        <div class="form-group"><label class="flabel">NEW PASSWORD</label><div class="iw"><span class="iico">🔒</span><input type="password" id="acc-pw" placeholder="Leave blank to keep current"><button class="pwt" onclick="togglePw('acc-pw',this)">👁</button></div></div>
+        <div class="form-group"><label class="flabel">CONFIRM NEW PASSWORD</label><div class="iw"><span class="iico">🔏</span><input type="password" id="acc-pw2" placeholder="Confirm"></div></div>
+        <button class="sbtn" onclick="changePw()"><div class="shimmer"></div><div class="bi"><span>UPDATE PASSWORD</span></div></button>
+        <div class="msg" id="accMsg"></div>
+        <div class="dz"><div class="dz-title">⚠ DANGER ZONE</div><div class="dz-desc">Permanently delete your account and all associated data. Cannot be undone.</div><button class="dbtn" onclick="openDelModal()">🗑 DELETE MY ACCOUNT</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="sbadges">
+    <div class="sb"><div class="sdot" style="background:var(--success);box-shadow:0 0 5px var(--success)"></div>ENCRYPTED</div>
+    <div class="sb"><div class="sdot" style="background:var(--accent2);box-shadow:0 0 5px var(--accent2)"></div>SECURE SESSION</div>
+    <div class="sb"><div class="sdot" style="background:var(--cp);box-shadow:0 0 5px var(--cp)"></div>SHA-256</div>
+  </div>
+  <div class="footer">ANONIX-GUARD SECURITY SYSTEM · FINAL YEAR PROJECT · © 2025</div>
+</div>
+<div id="delModal">
+  <div class="del-box">
+    <div class="del-hdr"><div class="del-title">⚠ DELETE ACCOUNT</div></div>
+    <div class="del-body">
+      <div class="del-warn">This will <strong style="color:var(--danger)">permanently delete</strong> your account. Type <strong style="color:var(--accent)">DELETE</strong> to confirm.</div>
+      <div class="form-group"><div class="iw"><span class="iico">⌨️</span><input type="text" id="del-confirm" placeholder="DELETE" oninput="checkDel()"></div></div>
+      <div class="del-foot"><button class="dc" onclick="closeDelModal()">CANCEL</button><button class="dx" id="delBtn" onclick="doDelete()" disabled>DELETE NOW</button></div>
+      <div class="msg" id="delMsg"></div>
+    </div>
+  </div>
+</div>
+<script>
+const pc=document.getElementById('particles');
+for(let i=0;i<30;i++){const p=document.createElement('div');p.className='particle';const s=1+Math.random()*2;p.style.cssText=`left:${Math.random()*100}%;bottom:${Math.random()*10}%;width:${s}px;height:${s}px;background:${Math.random()>.7?'#ff2d78':Math.random()>.5?'#f5e642':'#00f5ff'};animation-duration:${7+Math.random()*13}s;animation-delay:${Math.random()*10}s;`;pc.appendChild(p);}
+function updateClock(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('en-US',{hour12:false})+' · '+n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase();}
+updateClock();setInterval(updateClock,1000);
+function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.form-section').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.getElementById('form-'+t).classList.add('active');clearMsgs();if(t==='account')loadAccInfo();}
+function clearMsgs(){document.querySelectorAll('.msg').forEach(m=>{m.className='msg';m.innerHTML='';});document.querySelectorAll('.ferr').forEach(e=>e.classList.remove('show'));}
+function showMsg(id,txt,type){const el=document.getElementById(id);el.innerHTML=(type==='success'?'✅ ':'❌ ')+txt;el.className=`msg show ${type}`;}
+function togglePw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function setLoad(btn,spin,txt,on){document.getElementById(btn).disabled=on;document.getElementById(spin).style.display=on?'block':'none';document.getElementById(txt).style.opacity=on?0:1;}
+function checkStr(){const pw=document.getElementById('r-pass').value;let s=0;if(pw.length>=6)s++;if(pw.length>=10)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;const L=[{p:'0%',c:'',t:''},{p:'20%',c:'#ff2244',t:'WEAK'},{p:'40%',c:'#ff7700',t:'FAIR'},{p:'65%',c:'#ffaa00',t:'GOOD'},{p:'85%',c:'#44cc77',t:'STRONG'},{p:'100%',c:'#00ff88',t:'EXCELLENT'}];const l=L[Math.min(s,5)];document.getElementById('strFill').style.cssText=`width:${l.p};background:${l.c}`;const lb=document.getElementById('strLbl');lb.textContent=l.t;lb.style.color=l.c;}
+function checkUser(){const v=document.getElementById('r-user').value,e=document.getElementById('r-user-err');if(v&&v.length<3){e.textContent='Min 3 characters';e.classList.add('show');}else e.classList.remove('show');}
+function showForgot(e){e.preventDefault();showMsg('loginMsg','Contact your system administrator to reset password.','error');}
+async function doLogin(){
+  const u=document.getElementById('l-user').value.trim(),p=document.getElementById('l-pass').value;
+  if(!u||!p){showMsg('loginMsg','Please fill all fields','error');return;}
+  setLoad('loginBtn','loginSpin','loginTxt',true);
+  try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});const d=await r.json();setLoad('loginBtn','loginSpin','loginTxt',false);
+    if(d.success){showMsg('loginMsg',`Welcome back, ${d.name}!`,'success');setTimeout(()=>window.location.href='/',1100);}
+    else{showMsg('loginMsg',d.error||'Invalid credentials','error');document.getElementById('l-pass').classList.add('err');setTimeout(()=>document.getElementById('l-pass').classList.remove('err'),2500);}}
+  catch(e){setLoad('loginBtn','loginSpin','loginTxt',false);showMsg('loginMsg','⚡ Server offline — run: python app.py','error');}
+}
+async function doRegister(){
+  const fn=document.getElementById('r-name').value.trim(),un=document.getElementById('r-user').value.trim(),em=document.getElementById('r-email').value.trim(),pw=document.getElementById('r-pass').value,cf=document.getElementById('r-conf').value;
+  clearMsgs();
+  if(!un||!em||!pw){showMsg('regMsg','Required fields missing','error');return;}
+  if(un.length<3){showMsg('regMsg','Username too short','error');return;}
+  if(pw.length<6){showMsg('regMsg','Password min 6 characters','error');return;}
+  if(pw!==cf){document.getElementById('r-conf-err').textContent='Passwords do not match';document.getElementById('r-conf-err').classList.add('show');showMsg('regMsg','Passwords do not match','error');return;}
+  setLoad('regBtn','regSpin','regTxt',true);
+  try{const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:fn,username:un,email:em,password:pw})});const d=await r.json();setLoad('regBtn','regSpin','regTxt',false);
+    if(d.success){showMsg('regMsg','Account created! Redirecting to login...','success');setTimeout(()=>{switchTab('login');showMsg('loginMsg','Account ready — sign in now','success');},1800);}
+    else showMsg('regMsg',d.error||'Registration failed','error');}
+  catch(e){setLoad('regBtn','regSpin','regTxt',false);showMsg('regMsg','⚡ Server offline','error');}
+}
+async function loadAccInfo(){
+  try{const r=await fetch('/api/auth/me');const d=await r.json();
+    if(d.success&&d.user){document.getElementById('acc-not-logged').style.display='none';document.getElementById('acc-logged').style.display='block';document.getElementById('acc-name').textContent=d.user.full_name||d.user.username;document.getElementById('acc-email').textContent=d.user.email||'—';}
+    else{document.getElementById('acc-not-logged').style.display='block';document.getElementById('acc-logged').style.display='none';}}
+  catch(e){document.getElementById('acc-not-logged').style.display='block';}
+}
+async function changePw(){
+  const np=document.getElementById('acc-pw').value,cp=document.getElementById('acc-pw2').value;
+  if(!np){showMsg('accMsg','Enter a new password','error');return;}
+  if(np.length<6){showMsg('accMsg','Min 6 characters','error');return;}
+  if(np!==cp){showMsg('accMsg','Passwords do not match','error');return;}
+  try{const r=await fetch('/api/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({new_password:np})});const d=await r.json();if(d.success){showMsg('accMsg','Password updated','success');document.getElementById('acc-pw').value='';document.getElementById('acc-pw2').value='';}else showMsg('accMsg',d.error||'Failed','error');}
+  catch(e){showMsg('accMsg','Server error','error');}
+}
+function openDelModal(){document.getElementById('del-confirm').value='';document.getElementById('delBtn').disabled=true;document.getElementById('delModal').classList.add('show');}
+function closeDelModal(){document.getElementById('delModal').classList.remove('show');}
+function checkDel(){document.getElementById('delBtn').disabled=document.getElementById('del-confirm').value!=='DELETE';}
+async function doDelete(){
+  try{const r=await fetch('/api/auth/delete-account',{method:'DELETE'});const d=await r.json();if(d.success){closeDelModal();setTimeout(()=>window.location.href='/login',1200);}else showMsg('delMsg',d.error||'Failed','error');}
+  catch(e){showMsg('delMsg','Server error','error');}
+}
+document.getElementById('delModal').addEventListener('click',function(e){if(e.target===this)closeDelModal();});
+(async()=>{try{const r=await fetch('/api/auth/me');const d=await r.json();if(d.success){const s=document.querySelector('.sys-status span');if(s)s.textContent=`WELCOME ${(d.name||'').toUpperCase()} · SESSION ACTIVE`;}}catch(e){}})();
+</script>
+</body>
+</html>

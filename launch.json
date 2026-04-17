@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "▶ Run ANONIX-GUARD",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "📱 Run Mobile Bridge",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/mobile_bridge.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "python",
+  "python.terminal.activateEnvironment": true,
+  "files.associations": {
+    "*.html": "html"
+  },
+  "editor.formatOnSave": false,
+  "editor.tabSize": 4
+}

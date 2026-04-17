@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FaceGuard — Mobile Camera</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#050810;--surface:#0a0f1e;--panel:#0d1428;--border:#1a2744;
+  --accent:#00f5ff;--accent2:#0066ff;--danger:#ff2244;--success:#00ff88;
+  --warn:#ffaa00;--text:#c8d8f0;--dim:#4a6080;
+}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── HEADER ── */
+.top-bar{
+  padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.logo{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+.status-text{font-size:10px;letter-spacing:1px;}
+
+/* ── VIDEO ── */
+.video-wrap{
+  flex:1;position:relative;background:#000;overflow:hidden;
+}
+#mobileVideo{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transform:scaleX(-1); /* mirror front cam */
+}
+/* Scanning overlay */
+.cam-overlay{position:absolute;inset:0;pointer-events:none;}
+.scan-beam{
+  position:absolute;left:0;right:0;height:3px;top:0;
+  background:linear-gradient(90deg,transparent 0%,var(--accent) 50%,transparent 100%);
+  opacity:0;animation:beam-scan 2s linear infinite;
+}
+@keyframes beam-scan{0%{top:-2px;opacity:0}5%{opacity:0.8}95%{opacity:0.4}100%{top:100%;opacity:0}}
+.corner{position:absolute;width:24px;height:24px;border-color:var(--accent);border-style:solid;opacity:0.8;}
+.corner.tl{top:12px;left:12px;border-width:2px 0 0 2px}
+.corner.tr{top:12px;right:12px;border-width:2px 2px 0 0}
+.corner.bl{bottom:70px;left:12px;border-width:0 0 2px 2px}
+.corner.br{bottom:70px;right:12px;border-width:0 2px 2px 0}
+/* Face guide oval */
+.face-guide{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);
+  width:140px;height:190px;border:2px solid rgba(0,245,255,0.5);
+  border-radius:50%;box-shadow:0 0 20px rgba(0,245,255,0.15);
+}
+
+/* Status overlay at bottom of video */
+.vid-status{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(0deg,rgba(0,0,0,0.95),transparent);
+  padding:30px 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.vid-status-text{font-size:10px;letter-spacing:2px;color:var(--accent);}
+.fps-badge{font-size:10px;color:var(--dim);}
+
+/* ── BOTTOM CONTROLS ── */
+.controls{
+  padding:12px 16px;background:var(--panel);border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:8px;flex-shrink:0;
+}
+.stats-row{display:flex;gap:8px;}
+.stat{
+  flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px;text-align:center;
+}
+.stat-val{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--accent);}
+.stat-lbl{font-size:8px;letter-spacing:1px;color:var(--dim);margin-top:2px;}
+.btn-row{display:flex;gap:8px;}
+.mbtn{
+  flex:1;padding:12px;border:none;border-radius:8px;font-family:'Orbitron',monospace;
+  font-size:10px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.2s;
+}
+.mbtn-start{background:linear-gradient(135deg,var(--accent2),#004db3);color:#fff;box-shadow:0 4px 16px rgba(0,102,255,0.5);}
+.mbtn-stop{background:linear-gradient(135deg,var(--danger),#aa0022);color:#fff;}
+.mbtn-flip{background:var(--surface);border:1px solid var(--border);color:var(--text);flex:0 0 auto;padding:12px 16px;}
+.mbtn-flip:hover{border-color:var(--accent);color:var(--accent);}
+.mbtn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* ── CONNECTION INFO ── */
+.conn-info{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;font-size:9px;letter-spacing:1px;color:var(--dim);
+  display:flex;align-items:center;gap:8px;
+}
+.conn-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.conn-dot.connected{background:var(--success);box-shadow:0 0 6px var(--success);animation:gp 1.5s infinite;}
+.conn-dot.disconnected{background:var(--danger);}
+.conn-dot.connecting{background:var(--warn);animation:gp 0.8s infinite;}
+@keyframes gp{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── SETUP SCREEN ── */
+#setupScreen{
+  position:absolute;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;gap:20px;z-index:50;
+}
+.setup-icon{font-size:48px;margin-bottom:4px;}
+.setup-title{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;}
+.setup-sub{font-size:10px;color:var(--dim);letter-spacing:2px;text-align:center;}
+.setup-code{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:14px 20px;text-align:center;width:100%;
+}
+.setup-code-label{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:8px;}
+.session-code{
+  font-family:'Orbitron',monospace;font-size:28px;font-weight:900;letter-spacing:6px;
+  color:var(--accent);text-shadow:0 0 20px rgba(0,245,255,0.5);
+}
+.setup-steps{width:100%;}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:10px;color:var(--dim);}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--accent2);
+  color:var(--accent);font-family:'Orbitron',monospace;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.setup-start-btn{
+  width:100%;padding:14px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent2),#004db3);color:#fff;
+  font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:3px;cursor:pointer;
+  box-shadow:0 6px 24px rgba(0,102,255,0.5);
+}
+
+/* Alert toast */
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:10px 18px;font-size:11px;letter-spacing:1px;
+  z-index:200;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:var(--success);color:var(--success);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.warn{border-color:var(--warn);color:var(--warn);}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setupScreen">
+  <div class="setup-icon">📱</div>
+  <div class="setup-title">MOBILE CAM</div>
+  <div class="setup-sub">ANONIX-GUARD SECURITY SYSTEM</div>
+
+  <div class="setup-code">
+    <div class="setup-code-label">YOUR SESSION CODE (enter on PC)</div>
+    <div class="session-code" id="sessionCode">----</div>
+  </div>
+
+  <div class="setup-steps">
+    <div class="step"><div class="step-num">1</div><span>Make sure your phone and PC are on the <strong style="color:var(--text)">same WiFi</strong> network</span></div>
+    <div class="step"><div class="step-num">2</div><span>On PC: click <strong style="color:var(--text)">"Start Monitoring"</strong> → select <strong style="color:var(--text)">"Mobile Camera"</strong></span></div>
+    <div class="step"><div class="step-num">3</div><span>Enter the 4-digit code shown above into the PC</span></div>
+    <div class="step"><div class="step-num">4</div><span>Tap <strong style="color:var(--text)">Start Camera</strong> below to begin streaming</span></div>
+  </div>
+
+  <button class="setup-start-btn" onclick="beginStreaming()">▶ START CAMERA STREAM</button>
+</div>
+
+<!-- MAIN VIDEO UI (hidden until started) -->
+<div class="top-bar">
+  <div class="logo">📱 MOBILE CAM</div>
+  <div>
+    <span class="status-dot" id="connDot" style="background:var(--dim)"></span>
+    <span class="status-text" id="connText">OFFLINE</span>
+  </div>
+</div>
+
+<div class="video-wrap">
+  <video id="mobileVideo" autoplay muted playsinline></video>
+  <div class="cam-overlay">
+    <div class="scan-beam" id="scanBeam" style="display:none"></div>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div class="face-guide" id="faceGuide" style="display:none"></div>
+    <div class="vid-status">
+      <span class="vid-status-text" id="vidStatusText">● READY</span>
+      <span class="fps-badge" id="fpsBadge">0 FPS</span>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="statFrames">0</div><div class="stat-lbl">FRAMES SENT</div></div>
+    <div class="stat"><div class="stat-val" id="statDetected">0</div><div class="stat-lbl">DETECTED</div></div>
+    <div class="stat"><div class="stat-val" id="statQuality">HD</div><div class="stat-lbl">QUALITY</div></div>
+  </div>
+  <div class="conn-info">
+    <div class="conn-dot disconnected" id="serverDot"></div>
+    <span id="serverStatus">Not connected to server</span>
+  </div>
+  <div class="btn-row">
+    <button class="mbtn mbtn-start" id="startBtn" onclick="startStream()" disabled>▶ STREAM</button>
+    <button class="mbtn mbtn-stop" id="stopBtn" onclick="stopStream()" disabled>■ STOP</button>
+    <button class="mbtn mbtn-flip" onclick="flipCamera()" title="Flip camera">🔄</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  MOBILE CAMERA STREAMER
+//  This page runs on the mobile phone.
+//  It:
+//  1. Shows a 4-digit session code
+//  2. Streams frames to the Flask server via POST /api/mobile-frame
+//  3. The server stores latest frame, PC polls it
+// ═══════════════════════════════════════════════════
+
+let sessionCode = '';
+let mobileStream = null;
+let streamInterval = null;
+let facingMode = 'user'; // 'user' = front, 'environment' = back
+let frameCount = 0;
+let detectedCount = 0;
+let fpsCounter = 0;
+let streaming = false;
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d');
+
+// Generate 4-digit session code from URL param or random
+function getSessionCode() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('code') || String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function init() {
+  sessionCode = getSessionCode();
+  document.getElementById('sessionCode').textContent = sessionCode;
+  // Update URL with code so sharing the link works
+  const newUrl = `${window.location.pathname}?code=${sessionCode}`;
+  history.replaceState({}, '', newUrl);
+}
+init();
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function setConnStatus(state) {
+  const dot = document.getElementById('connDot');
+  const text = document.getElementById('connText');
+  const sdot = document.getElementById('serverDot');
+  const sstatus = document.getElementById('serverStatus');
+  const states = {
+    offline:     { color: 'var(--dim)',    text: 'OFFLINE',     sdot: 'disconnected', ss: 'Not connected' },
+    connecting:  { color: 'var(--warn)',   text: 'CONNECTING',  sdot: 'connecting',   ss: 'Connecting to server...' },
+    connected:   { color: 'var(--success)', text: 'STREAMING',  sdot: 'connected',    ss: '✓ Connected — Streaming to PC' },
+    error:       { color: 'var(--danger)', text: 'ERROR',       sdot: 'disconnected', ss: 'Connection error' },
+  };
+  const s = states[state] || states.offline;
+  dot.style.background = s.color;
+  text.textContent = s.text;
+  sdot.className = `conn-dot ${s.sdot}`;
+  sstatus.textContent = s.ss;
+}
+
+async function beginStreaming() {
+  document.getElementById('setupScreen').style.display = 'none';
+  await startStream();
+}
+
+async function startStream() {
+  if (streaming) return;
+  document.getElementById('startBtn').disabled = true;
+  setConnStatus('connecting');
+
+  try {
+    mobileStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode,
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      },
+      audio: false
+    });
+
+    const video = document.getElementById('mobileVideo');
+    video.srcObject = mobileStream;
+    video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+    await video.play();
+
+    document.getElementById('scanBeam').style.display = 'block';
+    document.getElementById('faceGuide').style.display = 'block';
+    document.getElementById('stopBtn').disabled = false;
+    document.getElementById('vidStatusText').textContent = '● STREAMING';
+
+    streaming = true;
+    setConnStatus('connected');
+    showToast('📡 Camera started! Streaming to PC', 'success');
+
+    // Send frames every 800ms
+    streamInterval = setInterval(sendFrame, 800);
+
+    // FPS counter
+    setInterval(() => {
+      document.getElementById('fpsBadge').textContent = fpsCounter + ' FPS';
+      fpsCounter = 0;
+    }, 1000);
+
+  } catch (e) {
+    setConnStatus('error');
+    showToast('❌ Camera access denied', 'error');
+    document.getElementById('startBtn').disabled = false;
+    console.error(e);
+  }
+}
+
+function stopStream() {
+  if (mobileStream) {
+    mobileStream.getTracks().forEach(t => t.stop());
+    mobileStream = null;
+  }
+  clearInterval(streamInterval);
+  streaming = false;
+  document.getElementById('mobileVideo').srcObject = null;
+  document.getElementById('scanBeam').style.display = 'none';
+  document.getElementById('faceGuide').style.display = 'none';
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('stopBtn').disabled = true;
+  document.getElementById('vidStatusText').textContent = '● STOPPED';
+  setConnStatus('offline');
+  showToast('⏹ Stream stopped', 'warn');
+}
+
+async function flipCamera() {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  if (streaming) {
+    stopStream();
+    await new Promise(r => setTimeout(r, 300));
+    await startStream();
+  }
+  showToast(`📷 Camera: ${facingMode === 'user' ? 'Front' : 'Back'}`, 'success');
+}
+
+async function sendFrame() {
+  const video = document.getElementById('mobileVideo');
+  if (!video.videoWidth || !streaming) return;
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  // Un-mirror for server processing
+  if (facingMode === 'user') {
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0);
+    ctx.restore();
+  } else {
+    ctx.drawImage(video, 0, 0);
+  }
+
+  const imageData = canvas.toDataURL('image/jpeg', 0.7);
+  frameCount++;
+  fpsCounter++;
+  document.getElementById('statFrames').textContent = frameCount;
+
+  try {
+    const res = await fetch('/api/mobile-frame', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: sessionCode,
+        image: imageData,
+        facing: facingMode,
+        ts: Date.now()
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data.detected) {
+        detectedCount++;
+        document.getElementById('statDetected').textContent = detectedCount;
+        // Flash scan beam on detection
+        const beam = document.getElementById('scanBeam');
+        beam.style.opacity = '1';
+        setTimeout(() => { beam.style.opacity = ''; }, 500);
+      }
+      // Update quality indicator
+      const kbps = Math.round(imageData.length * 0.75 / 1024);
+      document.getElementById('statQuality').textContent = kbps > 50 ? 'HD' : 'SD';
+    } else if (res.status === 401) {
+      stopStream();
+      showToast('Session expired', 'error');
+    }
+  } catch (e) {
+    // Server unreachable — silently retry
+    setConnStatus('error');
+  }
+}
+
+// Keep screen awake using wake lock if available
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {}
+}
+requestWakeLock();
+
+// Auto re-acquire wake lock on visibility change
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') requestWakeLock();
+});
+</script>
+</body>
+</html>

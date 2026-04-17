@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANONIX-GUARD — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--surface:#090d1a;--panel:#0c1020;--border:#162038;--accent:#00f5ff;--accent2:#0055ff;--danger:#ff2244;--success:#00ff88;--warn:#ffaa00;--text:#b8cce0;--dim:#3a5070;--cp:#f5e642;--cp2:#ff2d78;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;background-image:linear-gradient(rgba(0,245,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.02) 1px,transparent 1px);background-size:44px 44px;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.05) 3px,rgba(0,0,0,.05) 6px);pointer-events:none;z-index:998;}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(9,13,26,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#001844,#002288);border:1px solid rgba(0,245,255,.18);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px rgba(0,85,255,.25);}
+.logo h1{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--cp));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px;}
+.logo span{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:2px;display:block;margin-top:-2px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.clock-wrap{text-align:right;}
+.hclock{font-family:'Orbitron',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;}
+.hdate{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:1px;margin-top:1px;}
+.user-pill{display:flex;align-items:center;gap:7px;font-size:12px;}
+.user-av{width:26px;height:26px;background:linear-gradient(135deg,var(--accent2),#002288);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.hbtn{background:transparent;border:1px solid var(--border);color:var(--dim);padding:6px 11px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;border-radius:4px;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.hbtn:hover{border-color:var(--accent);color:var(--accent);}
+.logout-btn{background:linear-gradient(135deg,#aa0011,#770008);border:none;color:#fff;padding:8px 16px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;border-radius:5px;box-shadow:0 0 12px rgba(255,34,68,.25);transition:all .2s;}
+.logout-btn:hover{box-shadow:0 0 22px rgba(255,34,68,.55);transform:translateY(-1px);}
+.admin-layout{display:grid;grid-template-columns:240px 1fr;height:calc(100vh - 61px);}
+.nav-sidebar{border-right:1px solid var(--border);background:var(--panel);padding:12px 0;overflow-y:auto;}
+.nav-sec-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--dim);padding:8px 16px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:12px;color:var(--dim);transition:all .15s;border-left:3px solid transparent;}
+.nav-item:hover{background:rgba(0,245,255,.03);color:var(--text);}
+.nav-item.active{background:rgba(0,245,255,.06);color:var(--accent);border-left-color:var(--accent);}
+.nav-icon{font-size:14px;width:16px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;border-radius:10px;padding:1px 6px;font-size:8px;font-family:'Share Tech Mono',monospace;}
+.admin-content{overflow-y:auto;padding:22px;}
+.admin-content::-webkit-scrollbar{width:4px}.admin-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.section{display:none;}.section.active{display:block;}
+.section-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--text);letter-spacing:2px;margin-bottom:16px;padding-bottom:11px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;text-align:center;}
+.stat-num{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--accent);text-shadow:0 0 18px rgba(0,245,255,.35);}
+.stat-num.s{color:var(--success);text-shadow:0 0 18px rgba(0,255,136,.35);}
+.stat-num.d{color:var(--danger);text-shadow:0 0 18px rgba(255,34,68,.35);}
+.stat-num.w{color:var(--warn);text-shadow:0 0 18px rgba(255,170,0,.35);}
+.stat-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--dim);margin-top:4px;}
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px;margin-bottom:20px;}
+.chart-title{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent);margin-bottom:12px;}
+.chart-bars{display:flex;align-items:flex-end;gap:7px;height:75px;}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-group{display:flex;gap:2px;align-items:flex-end;width:100%;}
+.bar{flex:1;border-radius:2px 2px 0 0;min-height:2px;transition:height .6s ease;}
+.bar.auth{background:var(--success);opacity:.7;}.bar.unauth{background:var(--danger);opacity:.7;}
+.chart-label{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--dim);}
+.chart-legend{display:flex;gap:14px;margin-top:9px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);}
+.legend-dot{width:7px;height:7px;border-radius:2px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.fgroup{display:flex;flex-direction:column;gap:4px;}
+.fgroup.full{grid-column:1/-1;}
+label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:6px;font-family:'Inter',sans-serif;font-size:13px;transition:border-color .2s;outline:none;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+textarea{min-height:65px;resize:vertical;}
+.btn{padding:9px 18px;border:none;border-radius:7px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent2),#003399);color:var(--accent);box-shadow:0 0 14px rgba(0,85,255,.25);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(0,85,255,.45);}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#880011);color:#fff;}
+.btn-secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-success{background:linear-gradient(135deg,#00aa55,#007733);color:#fff;}
+.person-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s;}
+.pcard:hover{border-color:rgba(0,245,255,.2);transform:translateY(-2px);}
+.pcard.inactive{opacity:.5;}
+.pcard-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),#002288);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:9px;border:2px solid var(--border);overflow:hidden;}
+.pcard-avatar img{width:100%;height:100%;object-fit:cover;}
+.pcard-name{font-weight:600;font-size:13px;color:var(--text);}
+.pcard-id{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);margin-top:2px;}
+.pcard-dept{font-size:11px;color:var(--dim);margin-top:2px;}
+.badges{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap;}
+.badge{padding:2px 6px;border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:1px;}
+.badge-active{background:rgba(0,255,136,.08);color:var(--success);border:1px solid rgba(0,255,136,.18);}
+.badge-inactive{background:rgba(255,34,68,.08);color:var(--danger);border:1px solid rgba(255,34,68,.18);}
+.badge-enrolled{background:rgba(0,245,255,.08);color:var(--accent);border:1px solid rgba(0,245,255,.18);}
+.badge-level{background:rgba(0,102,255,.1);color:#66aaff;border:1px solid rgba(0,102,255,.18);}
+.badge-nf{background:rgba(255,170,0,.08);color:var(--warn);border:1px solid rgba(255,170,0,.18);}
+.pcard-actions{display:flex;gap:6px;margin-top:11px;}
+.card-btn{flex:1;padding:6px;border:none;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.cb-enroll{background:rgba(0,245,255,.06);color:var(--accent);border:1px solid rgba(0,245,255,.14);}
+.cb-enroll:hover{background:rgba(0,245,255,.14);}
+.cb-edit{background:rgba(0,102,255,.06);color:#66aaff;border:1px solid rgba(0,102,255,.14);}
+.cb-del{background:rgba(255,34,68,.06);color:var(--danger);border:1px solid rgba(255,34,68,.14);}
+.cb-del:hover{background:rgba(255,34,68,.14);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--panel);padding:9px 12px;text-align:left;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--dim);border-bottom:1px solid var(--border);}
+td{padding:9px 12px;border-bottom:1px solid rgba(22,32,56,.4);vertical-align:middle;}
+tr:hover td{background:rgba(0,245,255,.01);}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:8px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.pill.authorized{background:rgba(0,255,136,.08);color:var(--success);}
+.pill.unauthorized{background:rgba(255,34,68,.08);color:var(--danger);}
+.search-bar{display:flex;gap:9px;margin-bottom:16px;align-items:center;}
+.search-input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:7px;font-size:13px;flex:1;outline:none;}
+.search-input:focus{border-color:var(--accent);}
+.alert-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 15px;margin-bottom:8px;display:flex;align-items:center;gap:11px;}
+.alert-card.unread{border-color:rgba(255,34,68,.2);}
+.alert-card.read{opacity:.5;}
+.alert-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.alert-dot.high{background:var(--danger);box-shadow:0 0 5px var(--danger);}
+.alert-dot.medium{background:var(--warn);box-shadow:0 0 5px var(--warn);}
+
+/* ═══ FACE CAPTURE IN ADD-PERSON ═══ */
+.face-capture-section{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:18px;}
+.fcs-title{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.face-slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.face-slot{aspect-ratio:3/4;background:var(--surface);border:2px dashed var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.face-slot:hover{border-color:var(--accent);background:rgba(0,245,255,.03);}
+.face-slot.captured{border-color:var(--success);border-style:solid;}
+.face-slot.active-slot{border-color:var(--cp);border-style:solid;box-shadow:0 0 12px rgba(245,230,66,.2);}
+.face-slot img,.face-slot canvas{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.fs-icon{font-size:20px;opacity:.3;z-index:1;}
+.fs-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--dim);z-index:1;}
+.face-slot.captured .fs-label{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);background:rgba(0,255,136,.18);color:var(--success);padding:2px 6px;border-radius:3px;white-space:nowrap;font-size:8px;}
+.face-cam-wrap{position:relative;border-radius:8px;overflow:hidden;background:#000;margin-bottom:10px;display:none;}
+.face-cam-wrap.show{display:block;}
+#faceVideo{width:100%;max-height:200px;object-fit:cover;display:block;}
+.face-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.face-oval{width:80px;height:108px;border:2px solid rgba(0,245,255,.55);border-radius:50%;box-shadow:0 0 16px rgba(0,245,255,.15);}
+.face-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:fscan 1.5s linear infinite;opacity:.6;}
+@keyframes fscan{0%{top:20%}100%{top:80%}}
+.angle-hint{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cp);font-weight:600;text-align:center;margin-bottom:6px;letter-spacing:1px;}
+.face-actions{display:flex;gap:8px;}
+.btn-capture{flex:1;padding:10px;border:none;border-radius:7px;background:linear-gradient(135deg,var(--accent2),#003399);color:var(--accent);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;display:none;box-shadow:0 0 14px rgba(0,85,255,.25);}
+.btn-capture.show{display:block;}
+.face-progress{display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:8px;}
+.fp-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--border);}
+.fp-dot.done{background:var(--success);border-color:var(--success);box-shadow:0 0 5px var(--success);}
+.fp-dot.active{background:var(--cp);border-color:var(--cp);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Toast */
+#toast{position:fixed;bottom:22px;right:22px;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:11px 16px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:500;transform:translateY(60px);opacity:0;transition:all .3s;max-width:280px;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.success{border-color:rgba(0,255,136,.3);color:var(--success);}
+#toast.error{border-color:rgba(255,34,68,.3);color:var(--danger);}
+#toast.warn{border-color:rgba(255,170,0,.3);color:var(--warn);}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.modal-overlay.show{display:flex;}
+.modal-box{width:540px;max-width:95vw;background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;animation:pop .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-hdr{padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--accent);}
+.modal-close{background:none;border:none;color:var(--dim);font-size:17px;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:20px;}
+
+/* Location / Camera cards */
+.loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px;}
+.loc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s;position:relative;}
+.loc-card:hover{border-color:rgba(0,245,255,.2);transform:translateY(-2px);}
+.cam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:11px;}
+.cam-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s;}
+.cam-card.active-cam{border-color:rgba(0,255,136,.2);}
+.cam-card:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">🛡️</div><div><h1>ANONIX-GUARD</h1><span>ADMIN CONTROL PANEL</span></div></div>
+  <div class="hdr-right">
+    <div class="clock-wrap"><div class="hclock" id="adminClock">00:00:00</div><div class="hdate" id="adminDate">—</div></div>
+    <div class="user-pill"><div class="user-av">👤</div><span id="userLabel">Admin</span></div>
+    <a href="/" class="hbtn">◀ MONITOR</a>
+    <button class="logout-btn" onclick="doLogout()">⏏ LOGOUT</button>
+  </div>
+</header>
+
+<div class="admin-layout">
+  <nav class="nav-sidebar">
+    <div class="nav-sec-lbl">OVERVIEW</div>
+    <div class="nav-item active" onclick="show('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-sec-lbl" style="margin-top:10px">PERSONS</div>
+    <div class="nav-item" onclick="show('persons')"><span class="nav-icon">👥</span>Enrolled Persons</div>
+    <div class="nav-item" onclick="show('add-person')"><span class="nav-icon">➕</span>Add New Person</div>
+    <div class="nav-sec-lbl" style="margin-top:10px">MONITORING</div>
+    <div class="nav-item" onclick="show('logs')"><span class="nav-icon">📋</span>Detection Logs</div>
+    <div class="nav-item" id="nav-alerts" onclick="show('alerts')"><span class="nav-icon">🚨</span>Alerts<span class="nav-badge" id="alertBadge" style="display:none">0</span></div>
+    <div class="nav-sec-lbl" style="margin-top:10px">INFRASTRUCTURE</div>
+    <div class="nav-item" onclick="show('locations')"><span class="nav-icon">📍</span>Locations</div>
+    <div class="nav-item" onclick="show('cameras')"><span class="nav-icon">📷</span>Camera Feeds</div>
+    <div class="nav-sec-lbl" style="margin-top:10px">SYSTEM</div>
+    <div class="nav-item" onclick="show('admins')"><span class="nav-icon">🔐</span>Admin Accounts</div>
+  </nav>
+
+  <div class="admin-content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="section-dashboard">
+      <div class="section-title">📊 DASHBOARD</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="d-persons">—</div><div class="stat-lbl">ENROLLED PERSONS</div></div>
+        <div class="stat-box"><div class="stat-num s" id="d-auth">—</div><div class="stat-lbl">AUTHORIZED TODAY</div></div>
+        <div class="stat-box"><div class="stat-num d" id="d-unauth">—</div><div class="stat-lbl">UNKNOWN TODAY</div></div>
+        <div class="stat-box"><div class="stat-num w" id="d-alerts">—</div><div class="stat-lbl">UNREAD ALERTS</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">📈 7-DAY DETECTION HISTORY</div>
+        <div class="chart-bars" id="chartBars"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Authorized</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>Unknown</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:11px;">🕐 RECENT DETECTIONS</div>
+        <div id="recentLogs"></div>
+      </div>
+    </div>
+
+    <!-- PERSONS -->
+    <div class="section" id="section-persons">
+      <div class="section-title">👥 ENROLLED PERSONS</div>
+      <div class="search-bar">
+        <input class="search-input" type="text" id="searchInput" placeholder="Search name, ID, department..." oninput="filterPersons()">
+        <button class="btn btn-primary" onclick="show('add-person')">+ ADD PERSON</button>
+      </div>
+      <div class="person-grid" id="personGrid"><div style="color:var(--dim);font-size:12px;font-family:'Share Tech Mono',monospace;padding:20px;">Loading...</div></div>
+    </div>
+
+    <!-- ADD PERSON — with inline face capture -->
+    <div class="section" id="section-add-person">
+      <div class="section-title">➕ ADD NEW PERSON + ENROLL FACE</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:22px;">
+
+        <!-- Person Details -->
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:14px;display:flex;align-items:center;gap:7px;">
+          <span>●</span> PERSON DETAILS
+        </div>
+        <div class="fgrid">
+          <div class="fgroup"><label>FULL NAME *</label><input type="text" id="f-name" placeholder="John Doe"></div>
+          <div class="fgroup"><label>EMPLOYEE ID</label><input type="text" id="f-empid" placeholder="EMP-001"></div>
+          <div class="fgroup"><label>DEPARTMENT</label><input type="text" id="f-dept" placeholder="Engineering, Security..."></div>
+          <div class="fgroup"><label>ROLE / DESIGNATION</label><input type="text" id="f-role" placeholder="Engineer, Security Guard..."></div>
+          <div class="fgroup"><label>EMAIL</label><input type="email" id="f-email" placeholder="john@company.com"></div>
+          <div class="fgroup"><label>PHONE</label><input type="text" id="f-phone" placeholder="+91 99999 99999"></div>
+          <div class="fgroup"><label>ACCESS LEVEL</label>
+            <select id="f-access">
+              <option value="1">Level 1 — Basic</option>
+              <option value="2">Level 2 — Standard</option>
+              <option value="3">Level 3 — Elevated</option>
+              <option value="4">Level 4 — High</option>
+              <option value="5">Level 5 — Admin</option>
+            </select>
+          </div>
+          <div class="fgroup full"><label>NOTES</label><textarea id="f-notes" placeholder="Additional notes..."></textarea></div>
+        </div>
+
+        <!-- Face Capture Section - MOBILE CAMERA ONLY -->
+        <div class="face-capture-section">
+          <div class="fcs-title">📱 FACE ENROLLMENT — MOBILE CAMERA REQUIRED · ALL 3 ANGLES MANDATORY</div>
+
+          <!-- Mobile Camera Connection Panel -->
+          <div id="faceConnectPanel">
+            <div style="background:rgba(255,170,0,.05);border:1px solid rgba(255,170,0,.15);border-radius:8px;padding:10px 13px;margin-bottom:12px;">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--warn);letter-spacing:1px;line-height:1.8;">
+                ⚠ MOBILE CAMERA REQUIRED — Laptop webcam is not permitted for face enrollment.<br>
+                Use your phone camera via one of the options below. All 3 angles must be captured.
+              </div>
+            </div>
+
+            <!-- Option A: IP Webcam App -->
+            <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:9px;">
+              <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">📱 OPTION A — IP WEBCAM APP (RECOMMENDED)</div>
+              <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);line-height:1.8;margin-bottom:9px;">
+                1. Install <strong style="color:var(--text)">IP Webcam</strong> app on Android / <strong style="color:var(--text)">EpocCam</strong> on iPhone<br>
+                2. Tap <strong style="color:var(--text)">Start server</strong> in app — note the IP shown (e.g. 192.168.1.x:8080)<br>
+                3. Phone &amp; PC must be on the <strong style="color:var(--text)">same WiFi network</strong>
+              </div>
+              <div style="display:flex;gap:7px;align-items:center;">
+                <input type="text" id="enrollIp" placeholder="192.168.1.x" style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;" oninput="this.value=this.value.replace(/[^0-9.]/g,'')">
+                <button onclick="testEnrollIp()" style="background:var(--panel);border:1px solid var(--border);color:var(--accent);padding:8px 12px;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;white-space:nowrap;">TEST</button>
+                <button onclick="connectIpCamEnroll()" style="background:linear-gradient(135deg,var(--accent2),#003399);border:none;color:var(--accent);padding:8px 14px;border-radius:6px;cursor:pointer;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:1px;white-space:nowrap;">CONNECT</button>
+              </div>
+              <div id="enrollIpStatus" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:7px;min-height:14px;"></div>
+            </div>
+
+            <!-- Option B: Device Camera (mobile admin users) -->
+            <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;">
+              <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:6px;">📲 OPTION B — DEVICE CAMERA (IF ADMIN IS ON MOBILE)</div>
+              <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);line-height:1.6;margin-bottom:8px;">
+                Only if you are accessing this admin panel on a <strong style="color:var(--text)">phone or tablet</strong> — uses this device's camera directly.
+              </div>
+              <button onclick="connectDeviceCamEnroll()" style="width:100%;padding:9px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.18);color:var(--accent);border-radius:6px;cursor:pointer;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;">📱 USE THIS DEVICE'S CAMERA</button>
+            </div>
+          </div>
+
+          <!-- Live Camera Panel (shown after connection) -->
+          <div id="faceLivePanel" style="display:none;margin-top:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+              <div id="enrollCamStatus" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--success);letter-spacing:2px;">● CAMERA CONNECTED</div>
+              <button onclick="disconnectFaceCamEnroll()" style="background:none;border:1px solid rgba(255,34,68,.2);color:var(--danger);padding:4px 10px;border-radius:4px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;">✕ DISCONNECT</button>
+            </div>
+            <div style="position:relative;border-radius:8px;overflow:hidden;background:#000;margin-bottom:9px;">
+              <video id="faceVideo" autoplay muted playsinline style="width:100%;max-height:200px;object-fit:cover;display:none;"></video>
+              <img id="faceImgFeed" style="width:100%;max-height:200px;object-fit:cover;display:none;" alt="">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+                <div style="width:76px;height:104px;border:2px solid rgba(0,245,255,.55);border-radius:50%;box-shadow:0 0 16px rgba(0,245,255,.15);position:relative;overflow:hidden;">
+                  <div style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:fscan 1.5s linear infinite;opacity:.6;"></div>
+                </div>
+              </div>
+              <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--cp);" id="enrollAngleBadge">SELECT A SLOT BELOW</div>
+            </div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cp);text-align:center;margin-bottom:8px;letter-spacing:1px;" id="enrollAngleHint">👆 Click a face slot below to start capturing</div>
+            <div style="display:flex;gap:8px;">
+              <button id="captureBtn" onclick="snapFace()" style="flex:1;display:none;padding:10px;border:none;border-radius:7px;background:linear-gradient(135deg,var(--accent2),#003399);color:var(--accent);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 0 14px rgba(0,85,255,.25);">📸 CAPTURE THIS ANGLE</button>
+              <button id="retakeEnrollBtn" onclick="retakeEnrollSlot()" style="display:none;padding:10px 14px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:7px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:9px;">↩ RETAKE</button>
+            </div>
+          </div>
+
+          <!-- 3 Face Slots -->
+          <div class="face-slots" style="margin-top:14px;">
+            <div class="face-slot" id="fslot-0" onclick="activateEnrollSlot(0)">
+              <div class="fs-icon">👤</div><div class="fs-label">FRONT</div>
+            </div>
+            <div class="face-slot" id="fslot-1" onclick="activateEnrollSlot(1)">
+              <div class="fs-icon">👤</div><div class="fs-label">LEFT SIDE</div>
+            </div>
+            <div class="face-slot" id="fslot-2" onclick="activateEnrollSlot(2)">
+              <div class="fs-icon">👤</div><div class="fs-label">RIGHT SIDE</div>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="face-progress">
+            <span>CAPTURED:</span>
+            <div class="fp-dot" id="fp-0"></div>
+            <div class="fp-dot" id="fp-1"></div>
+            <div class="fp-dot" id="fp-2"></div>
+            <span id="fp-text">Connect mobile camera above, then click a slot</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:9px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="addPerson()">💾 SAVE PERSON & ENROLL FACE</button>
+          <button class="btn btn-secondary" onclick="clearForm()">✕ CLEAR ALL</button>
+        </div>
+        <div id="addMsg" style="margin-top:11px;font-family:'Share Tech Mono',monospace;font-size:11px;display:none;padding:10px;border-radius:7px;"></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="section" id="section-logs">
+      <div class="section-title">📋 DETECTION LOGS</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>PERSON</th><th>STATUS</th><th>CONFIDENCE</th><th>LOCATION</th><th>CAMERA</th><th>TIMESTAMP</th></tr></thead>
+          <tbody id="logsBody"><tr><td colspan="7" style="text-align:center;color:var(--dim);padding:26px;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="section" id="section-alerts">
+      <div class="section-title">🚨 SECURITY ALERTS
+        <button class="btn btn-secondary" style="margin-left:auto;font-size:8px;padding:5px 12px" onclick="markAllRead()">✓ MARK ALL READ</button>
+      </div>
+      <div id="alertsList"><div style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:11px;padding:20px;">Loading...</div></div>
+    </div>
+
+    <!-- LOCATIONS -->
+    <div class="section" id="section-locations">
+      <div class="section-title">📍 ACCESS LOCATIONS
+        <button class="btn btn-primary" style="margin-left:auto;font-size:8px;padding:6px 14px" onclick="openLocModal()">+ ADD LOCATION</button>
+      </div>
+      <div style="background:rgba(0,245,255,.03);border:1px solid rgba(0,245,255,.1);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);">
+        ℹ Default locations: Main Entrance · Server Room · Lab Access · Emergency Exit. Add, edit, or delete as needed.
+      </div>
+      <div class="loc-grid" id="locationsList"><div style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:11px;padding:20px;">Loading...</div></div>
+    </div>
+
+    <!-- CAMERAS -->
+    <div class="section" id="section-cameras">
+      <div class="section-title">📷 CAMERA FEEDS
+        <button class="btn btn-primary" style="margin-left:auto;font-size:8px;padding:6px 14px" onclick="openCamModal()">+ ADD CAMERA</button>
+      </div>
+      <div class="cam-grid" id="camerasList"><div style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:11px;padding:20px;">Loading...</div></div>
+    </div>
+
+    <!-- ADMINS -->
+    <div class="section" id="section-admins">
+      <div class="section-title">🔐 ADMIN ACCOUNTS</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>USERNAME</th><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>LAST LOGIN</th><th>ACTION</th></tr></thead>
+          <tbody id="adminsBody"><tr><td colspan="8" style="text-align:center;color:var(--dim);padding:26px;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</div><!-- /admin-layout -->
+
+<!-- EDIT PERSON MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title">✏️ EDIT PERSON</div><button class="modal-close" onclick="closeEdit()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="e-id">
+      <div class="fgrid">
+        <div class="fgroup"><label>FULL NAME *</label><input type="text" id="e-name"></div>
+        <div class="fgroup"><label>EMPLOYEE ID</label><input type="text" id="e-empid"></div>
+        <div class="fgroup"><label>DEPARTMENT</label><input type="text" id="e-dept"></div>
+        <div class="fgroup"><label>ROLE</label><input type="text" id="e-role"></div>
+        <div class="fgroup"><label>EMAIL</label><input type="email" id="e-email"></div>
+        <div class="fgroup"><label>PHONE</label><input type="text" id="e-phone"></div>
+        <div class="fgroup"><label>ACCESS LEVEL</label><select id="e-access"><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option></select></div>
+        <div class="fgroup"><label>STATUS</label><select id="e-active"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+        <div class="fgroup full"><label>NOTES</label><textarea id="e-notes"></textarea></div>
+      </div>
+      <div style="display:flex;gap:9px;"><button class="btn btn-primary" onclick="saveEdit()">💾 SAVE CHANGES</button><button class="btn btn-secondary" onclick="closeEdit()">CANCEL</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="modal-overlay" id="locModal">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-hdr"><div class="modal-title" id="locModalTitle">ADD LOCATION</div><button class="modal-close" onclick="closeLocModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="loc-id">
+      <div class="fgroup" style="margin-bottom:13px"><label>LOCATION NAME *</label><input type="text" id="loc-name" placeholder="e.g. Rooftop, Parking B1..."></div>
+      <div class="fgroup" style="margin-bottom:13px"><label>DESCRIPTION</label><input type="text" id="loc-desc" placeholder="Floor 2, Building A..."></div>
+      <div class="fgroup" style="margin-bottom:16px">
+        <label style="margin-bottom:8px;display:block">ICON</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="iconPicker">
+          <button onclick="selLocIcon(this,'🚪')" data-ico="🚪" class="icp" style="width:34px;height:34px;border-radius:6px;border:2px solid var(--accent);background:rgba(0,245,255,.07);font-size:17px;cursor:pointer;">🚪</button>
+          <button onclick="selLocIcon(this,'🏢')" data-ico="🏢" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🏢</button>
+          <button onclick="selLocIcon(this,'🖥️')" data-ico="🖥️" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🖥️</button>
+          <button onclick="selLocIcon(this,'🔬')" data-ico="🔬" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🔬</button>
+          <button onclick="selLocIcon(this,'🚨')" data-ico="🚨" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🚨</button>
+          <button onclick="selLocIcon(this,'🅿️')" data-ico="🅿️" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🅿️</button>
+          <button onclick="selLocIcon(this,'🛗')" data-ico="🛗" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">🛗</button>
+          <button onclick="selLocIcon(this,'📦')" data-ico="📦" class="icp" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--border);background:var(--panel);font-size:17px;cursor:pointer;">📦</button>
+        </div>
+        <input type="hidden" id="loc-icon" value="🚪">
+      </div>
+      <div style="display:flex;gap:9px;"><button class="btn btn-primary" onclick="saveLoc()">💾 SAVE</button><button class="btn btn-secondary" onclick="closeLocModal()">CANCEL</button></div>
+      <div id="locMsg" style="margin-top:9px;font-family:'Share Tech Mono',monospace;font-size:10px;display:none;padding:8px;border-radius:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CAMERA MODAL -->
+<div class="modal-overlay" id="camModal">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-hdr"><div class="modal-title" id="camModalTitle">ADD CAMERA</div><button class="modal-close" onclick="closeCamModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cam-id">
+      <div class="fgroup" style="margin-bottom:13px"><label>CAMERA NAME *</label><input type="text" id="cam-name" placeholder="CAM-01, Main Gate..."></div>
+      <div class="fgroup" style="margin-bottom:13px"><label>LOCATION</label><select id="cam-location"></select></div>
+      <div class="fgroup" style="margin-bottom:13px"><label>CAMERA TYPE</label>
+        <select id="cam-type" onchange="toggleUrlField()">
+          <option value="webcam">💻 Built-in Webcam</option>
+          <option value="usb">🔌 USB Camera</option>
+          <option value="mobile">📱 Mobile (IP Webcam app)</option>
+          <option value="cctv">📹 CCTV / IP Camera</option>
+        </select>
+      </div>
+      <div class="fgroup" id="cam-url-wrap" style="margin-bottom:16px;display:none"><label>STREAM URL</label><input type="text" id="cam-url" placeholder="http://192.168.x.x:8080/video"></div>
+      <div style="display:flex;gap:9px;"><button class="btn btn-primary" onclick="saveCam()">💾 SAVE CAMERA</button><button class="btn btn-secondary" onclick="closeCamModal()">CANCEL</button></div>
+      <div id="camMsg" style="margin-top:9px;font-family:'Share Tech Mono',monospace;font-size:10px;display:none;padding:8px;border-radius:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  ANONIX-GUARD ADMIN PANEL
+// ═══════════════════════════════════════════════
+let allPersons=[],enrolledImages=[null,null,null],enrollStream=null,enrollCamType=null,enrollIpAddr='',currentSlot=null,enrollConnected=false;
+
+// Clock
+function updateClock(){const n=new Date();document.getElementById('adminClock').textContent=n.toLocaleTimeString('en-US',{hour12:false});document.getElementById('adminDate').textContent=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase();}
+updateClock();setInterval(updateClock,1000);
+
+// Auth
+fetch('/api/auth/me',{credentials:'include'}).then(r=>r.json()).then(d=>{if(!d.logged_in){location.href='/login';return;}document.getElementById('userLabel').textContent=d.name;}).catch(()=>{});
+async function doLogout(){await fetch('/api/auth/logout',{method:'POST',credentials:'include'});location.href='/login';}
+
+// Toast
+function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;setTimeout(()=>t.className='',3500);}
+
+// Navigation
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec=document.getElementById('section-'+id);if(sec)sec.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+  if(id==='dashboard')loadDashboard();
+  if(id==='persons')loadPersons();
+  if(id==='add-person')resetFaceCapture();
+  if(id==='logs')loadLogs();
+  if(id==='alerts')loadAlerts();
+  if(id==='admins')loadAdmins();
+  if(id==='locations')loadLocations();
+  if(id==='cameras')loadCamerasAdmin();
+}
+
+// Dashboard
+async function loadDashboard(){
+  try{
+    const[s,logs]=await Promise.all([fetch('/api/stats',{credentials:'include'}).then(r=>r.json()),fetch('/api/logs?limit=6',{credentials:'include'}).then(r=>r.json())]);
+    document.getElementById('d-persons').textContent=s.total_persons;
+    document.getElementById('d-auth').textContent=s.today_auth;
+    document.getElementById('d-unauth').textContent=s.today_unauth;
+    document.getElementById('d-alerts').textContent=s.unread_alerts;
+    if(s.unread_alerts>0){const b=document.getElementById('alertBadge');b.textContent=s.unread_alerts;b.style.display='inline';}
+    const maxV=Math.max(1,...(s.chart||[]).map(c=>c.authorized+c.unauthorized));
+    document.getElementById('chartBars').innerHTML=(s.chart||[]).map(c=>`<div class="chart-col"><div class="bar-group" style="height:65px"><div class="bar auth" style="height:${Math.max(2,(c.authorized/maxV)*65)}px"></div><div class="bar unauth" style="height:${Math.max(2,(c.unauthorized/maxV)*65)}px"></div></div><div class="chart-label">${c.date}</div></div>`).join('');
+    const rl=document.getElementById('recentLogs');
+    if(!logs.length){rl.innerHTML='<div style="color:var(--dim);font-size:12px;padding:8px;">No detections yet</div>';return;}
+    rl.innerHTML=logs.map(l=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)"><span class="pill ${l.status}">${l.status.toUpperCase()}</span><span style="flex:1;font-size:12px">${l.person_name||'—'}</span><span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)">${l.location||'—'}</span><span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)">${new Date(l.timestamp).toLocaleString()}</span></div>`).join('');
+  }catch(e){document.getElementById('d-persons').textContent='?';document.getElementById('recentLogs').innerHTML='<div style="color:var(--warn);font-size:12px;font-family:Share Tech Mono,monospace;padding:8px;">⚡ Backend offline — run: python app.py</div>';}
+}
+loadDashboard();
+
+// Persons
+async function loadPersons(){
+  try{const p=await fetch('/api/persons',{credentials:'include'}).then(r=>r.json());allPersons=p;renderPersons(p);}
+  catch(e){document.getElementById('personGrid').innerHTML='<div style="color:var(--warn);font-family:Share Tech Mono,monospace;font-size:12px;padding:20px;">⚡ Backend offline</div>';}
+}
+function renderPersons(list){
+  const g=document.getElementById('personGrid');
+  if(!list.length){g.innerHTML='<div style="color:var(--dim);font-size:12px;font-family:Share Tech Mono,monospace;padding:20px;grid-column:1/-1;">No persons enrolled. Click Add New Person.</div>';return;}
+  g.innerHTML=list.map(p=>`<div class="pcard ${p.is_active?'':'inactive'}">
+    <div class="pcard-avatar">${p.photo_path?`<img src="/database/faces/person_${p.id}_main.jpg" onerror="this.parentElement.textContent='👤'">`:'👤'}</div>
+    <div class="pcard-name">${p.name}</div>
+    <div class="pcard-id">${p.employee_id||'No ID'}</div>
+    <div class="pcard-dept">${[p.role,p.department].filter(Boolean).join(' · ')||'—'}</div>
+    <div class="badges">
+      <span class="badge ${p.is_active?'badge-active':'badge-inactive'}">${p.is_active?'ACTIVE':'INACTIVE'}</span>
+      <span class="badge badge-level">LVL ${p.access_level}</span>
+      ${p.photo_path?'<span class="badge badge-enrolled">FACE ✓</span>':'<span class="badge badge-nf">NO FACE</span>'}
+    </div>
+    <div class="pcard-actions">
+      <button class="card-btn cb-edit" onclick="openEdit(${p.id})">✏ EDIT</button>
+      <button class="card-btn cb-del" onclick="delPerson(${p.id},'${p.name.replace(/'/g,"\\'")}')">🗑</button>
+    </div>
+  </div>`).join('');
+}
+function filterPersons(){const q=document.getElementById('searchInput').value.toLowerCase();renderPersons(allPersons.filter(p=>p.name.toLowerCase().includes(q)||(p.employee_id||'').toLowerCase().includes(q)||(p.department||'').toLowerCase().includes(q)));}
+
+// ═══ FACE CAPTURE LOGIC — MOBILE CAMERA ONLY ═══
+const ANGLE_LABELS=['FRONT VIEW — Look straight at camera','LEFT SIDE — Turn your face slightly left','RIGHT SIDE — Turn your face slightly right'];
+const SLOT_LABELS=['FRONT ✓','LEFT ✓','RIGHT ✓'];
+
+function resetFaceCapture(){
+  enrolledImages=[null,null,null];currentSlot=null;enrollCamType=null;enrollConnected=false;
+  if(enrollStream){enrollStream.getTracks().forEach(t=>t.stop());enrollStream=null;}
+  [0,1,2].forEach(i=>{
+    const s=document.getElementById('fslot-'+i);
+    s.classList.remove('captured','active-slot');
+    s.innerHTML='<div class="fs-icon">👤</div><div class="fs-label">'+['FRONT','LEFT SIDE','RIGHT SIDE'][i]+'</div>';
+    s.onclick=function(){activateEnrollSlot(i);};
+    document.getElementById('fp-'+i).className='fp-dot';
+  });
+  document.getElementById('fp-text').textContent='Connect mobile camera above, then click a slot';
+  document.getElementById('faceConnectPanel').style.display='block';
+  document.getElementById('faceLivePanel').style.display='none';
+  const v=document.getElementById('faceVideo');v.srcObject=null;v.style.display='none';
+  const img=document.getElementById('faceImgFeed');img.src='';img.style.display='none';
+  document.getElementById('captureBtn').style.display='none';
+  document.getElementById('retakeEnrollBtn').style.display='none';
+  if(document.getElementById('enrollIpStatus'))document.getElementById('enrollIpStatus').textContent='';
+  if(document.getElementById('enrollIp'))document.getElementById('enrollIp').value='';
+}
+
+// ── Test IP connection ──
+async function testEnrollIp(){
+  const ip=document.getElementById('enrollIp').value.trim();if(!ip)return;
+  const st=document.getElementById('enrollIpStatus');
+  st.textContent='⧗ Testing...';st.style.color='var(--warn)';
+  const url=ip.startsWith('http')?ip:'http://'+ip+':8080';
+  const img=new Image();
+  const to=setTimeout(()=>{st.textContent='⏱ Timeout — check IP and that IP Webcam app is running';st.style.color='var(--danger)';},5000);
+  img.onload=()=>{clearTimeout(to);st.textContent='✅ Connected! Click CONNECT to proceed.';st.style.color='var(--success)';};
+  img.onerror=()=>{clearTimeout(to);st.textContent='❌ Cannot connect. Check IP and WiFi network.';st.style.color='var(--danger)';};
+  img.src=url+'/video?t='+Date.now();
+}
+
+// ── Connect via IP Webcam ──
+function connectIpCamEnroll(){
+  const ip=document.getElementById('enrollIp').value.trim();
+  if(!ip){document.getElementById('enrollIpStatus').textContent='Enter phone IP first';return;}
+  enrollIpAddr=ip;enrollCamType='ip';enrollConnected=true;
+  const url=ip.startsWith('http')?ip:'http://'+ip+':8080';
+  const imgFeed=document.getElementById('faceImgFeed');
+  imgFeed.src=url+'/video';imgFeed.style.display='block';
+  document.getElementById('faceVideo').style.display='none';
+  document.getElementById('faceConnectPanel').style.display='none';
+  document.getElementById('faceLivePanel').style.display='block';
+  document.getElementById('enrollCamStatus').textContent='● IP CAM: '+ip;
+  toast('📱 Mobile camera connected','success');
+}
+
+// ── Connect via device camera (mobile admin users) ──
+async function connectDeviceCamEnroll(){
+  try{
+    enrollStream=await navigator.mediaDevices.getUserMedia({video:{width:480,height:360},audio:false});
+    const v=document.getElementById('faceVideo');
+    v.srcObject=enrollStream;v.style.display='block';
+    document.getElementById('faceImgFeed').style.display='none';
+    await v.play();
+    enrollCamType='device';enrollConnected=true;
+    document.getElementById('faceConnectPanel').style.display='none';
+    document.getElementById('faceLivePanel').style.display='block';
+    document.getElementById('enrollCamStatus').textContent='● DEVICE CAMERA';
+    toast('📱 Device camera connected','success');
+  }catch(e){
+    if(e.name==='NotAllowedError'){alert('Camera permission denied. Allow camera access and try again.');}
+    else{alert('Camera error: '+e.message);}
+  }
+}
+
+// ── Disconnect ──
+function disconnectFaceCamEnroll(){
+  if(enrollStream){enrollStream.getTracks().forEach(t=>t.stop());enrollStream=null;}
+  document.getElementById('faceConnectPanel').style.display='block';
+  document.getElementById('faceLivePanel').style.display='none';
+  document.getElementById('captureBtn').style.display='none';
+  document.getElementById('retakeEnrollBtn').style.display='none';
+  document.getElementById('faceVideo').style.display='none';
+  document.getElementById('faceImgFeed').style.display='none';
+  enrollConnected=false;enrollCamType=null;currentSlot=null;
+  [0,1,2].forEach(i=>document.getElementById('fslot-'+i).classList.remove('active-slot'));
+  document.getElementById('enrollAngleBadge').textContent='SELECT A SLOT BELOW';
+  document.getElementById('enrollAngleHint').textContent='👆 Click a face slot below to start capturing';
+}
+// Alias for compatibility
+function stopFaceCam(){disconnectFaceCamEnroll();}
+
+// ── Activate slot for capture ──
+function activateEnrollSlot(slot){
+  if(!enrollConnected){toast('⚠ Connect mobile camera first','warn');return;}
+  currentSlot=slot;
+  [0,1,2].forEach(i=>document.getElementById('fslot-'+i).classList.remove('active-slot'));
+  document.getElementById('fslot-'+slot).classList.add('active-slot');
+  document.getElementById('fp-'+slot).className='fp-dot active';
+  const hints=['FRONT VIEW','LEFT SIDE','RIGHT SIDE'];
+  document.getElementById('enrollAngleBadge').textContent=hints[slot];
+  document.getElementById('enrollAngleHint').textContent=ANGLE_LABELS[slot];
+  document.getElementById('captureBtn').style.display='block';
+  document.getElementById('retakeEnrollBtn').style.display=enrolledImages[slot]?'block':'none';
+}
+
+// ── Snap frame ──
+async function snapFace(){
+  if(currentSlot===null||!enrollConnected)return;
+  let imageData=null;
+  if(enrollCamType==='device'){
+    const v=document.getElementById('faceVideo');
+    const c=document.createElement('canvas');
+    c.width=v.videoWidth||480;c.height=v.videoHeight||360;
+    c.getContext('2d').drawImage(v,0,0);
+    imageData=c.toDataURL('image/jpeg',.92);
+  }else if(enrollCamType==='ip'){
+    try{
+      const r=await fetch('/api/proxy-snapshot?ip='+encodeURIComponent(enrollIpAddr),{credentials:'include'});
+      const d=await r.json();
+      if(d.image){imageData=d.image;}
+      else{toast('❌ Capture failed: '+(d.error||'try again'),'error');return;}
+    }catch(e){
+      // Fallback: attempt canvas draw from img (may fail due to CORS)
+      const img=document.getElementById('faceImgFeed');
+      const c=document.createElement('canvas');
+      c.width=img.naturalWidth||480;c.height=img.naturalHeight||360;
+      try{c.getContext('2d').drawImage(img,0,0);imageData=c.toDataURL('image/jpeg',.92);}
+      catch(ce){toast('❌ Cannot capture. Check backend is running.','error');return;}
+    }
+  }
+  if(!imageData)return;
+  enrolledImages[currentSlot]=imageData;
+  // Update slot UI
+  const slot=document.getElementById('fslot-'+currentSlot);
+  slot.classList.add('captured');slot.classList.remove('active-slot');
+  slot.innerHTML='<img src="'+imageData+'"><div class="fs-label">'+SLOT_LABELS[currentSlot]+'</div>';
+  const slotIdx=currentSlot;
+  slot.onclick=function(){activateEnrollSlot(slotIdx);};
+  document.getElementById('fp-'+currentSlot).className='fp-dot done';
+  const done=enrolledImages.filter(Boolean).length;
+  document.getElementById('fp-text').textContent=done===3?'✅ All 3 angles captured — ready to save!':done+'/3 captured — click the next slot';
+  // Reset capture controls
+  document.getElementById('captureBtn').style.display='none';
+  document.getElementById('retakeEnrollBtn').style.display='none';
+  document.getElementById('enrollAngleBadge').textContent='SELECT A SLOT BELOW';
+  document.getElementById('enrollAngleHint').textContent=done<3?'👆 Click the next slot to continue':'✅ All 3 angles captured!';
+  currentSlot=null;
+  [0,1,2].forEach(i=>document.getElementById('fslot-'+i).classList.remove('active-slot'));
+  // Auto-advance to next empty slot
+  const next=enrolledImages.findIndex(x=>x===null);
+  if(next>=0)setTimeout(()=>activateEnrollSlot(next),550);
+}
+
+function retakeEnrollSlot(){
+  if(currentSlot===null)return;
+  enrolledImages[currentSlot]=null;
+  const s=document.getElementById('fslot-'+currentSlot);
+  s.classList.remove('captured');
+  s.innerHTML='<div class="fs-icon">👤</div><div class="fs-label">'+['FRONT','LEFT SIDE','RIGHT SIDE'][currentSlot]+'</div>';
+  document.getElementById('fp-'+currentSlot).className='fp-dot active';
+  activateEnrollSlot(currentSlot);
+}
+
+
+// Add person + auto-enroll
+async function addPerson(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){showAddMsg('Full name is required','error');return;}
+  // All 3 face angles are mandatory
+  const imgs=enrolledImages.filter(Boolean);
+  if(imgs.length<3){
+    showAddMsg('Face enrollment incomplete — '+imgs.length+'/3 angles captured. Connect mobile camera and capture all 3 angles (Front, Left, Right) before saving.','error');
+    return;
+  }
+  const data={name,employee_id:document.getElementById('f-empid').value,department:document.getElementById('f-dept').value,role:document.getElementById('f-role').value,email:document.getElementById('f-email').value,phone:document.getElementById('f-phone').value,access_level:parseInt(document.getElementById('f-access').value),notes:document.getElementById('f-notes').value};
+  try{
+    // 1. Save person
+    const r=await fetch('/api/persons',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(r.status===401){location.href='/login';return;}
+    const d=await r.json();
+    if(!d.success){showAddMsg(d.error||'Failed to save person','error');return;}
+    const pid=d.id;
+    // 2. Enroll face images (already validated above — all 3 are guaranteed)
+    if(imgs.length>0){
+      const er=await fetch(`/api/persons/${pid}/enroll`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({images:imgs})});
+      const ed=await er.json();
+      if(ed.success){toast(`✅ ${name} added with ${imgs.length} face angle(s) enrolled!`,'success');}
+      else{toast(`⚠ Person saved, but face enrollment: ${ed.error||'failed'}`,'warn');}
+    }else{
+      toast(`✅ ${name} saved (no face images — enroll later)`,'success');
+    }
+    clearForm();show('persons');
+  }catch(e){showAddMsg('⚡ Backend offline — run: python app.py','error');}
+}
+
+function showAddMsg(msg,type){const el=document.getElementById('addMsg');el.textContent=(type==='error'?'❌ ':'✅ ')+msg;el.style.display='block';el.style.background=type==='error'?'rgba(255,34,68,.07)':'rgba(0,255,136,.07)';el.style.border='1px solid '+(type==='error'?'rgba(255,34,68,.2)':'rgba(0,255,136,.2)');el.style.color=type==='error'?'var(--danger)':'var(--success)';setTimeout(()=>el.style.display='none',4000);}
+function clearForm(){['f-name','f-empid','f-dept','f-role','f-email','f-phone','f-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-access').value='1';resetFaceCapture();}
+
+async function delPerson(id,name){
+  if(!confirm(`Delete ${name}? This cannot be undone.`))return;
+  try{const r=await fetch('/api/persons/'+id,{method:'DELETE',credentials:'include'});const d=await r.json();if(d.success){toast(name+' deleted','warn');loadPersons();}else toast(d.error,'error');}
+  catch(e){toast('Backend offline','error');}
+}
+
+// Edit modal
+async function openEdit(pid){
+  try{const p=await fetch('/api/persons/'+pid,{credentials:'include'}).then(r=>r.json());
+    ['e-id','e-name','e-empid','e-dept','e-role','e-email','e-phone','e-notes'].forEach(id=>{const f=id.replace('e-','f-').replace('e-','');document.getElementById(id).value=p[{id:'id','e-name':'name','e-empid':'employee_id','e-dept':'department','e-role':'role','e-email':'email','e-phone':'phone','e-notes':'notes'}[id]]||'';});
+    document.getElementById('e-id').value=p.id;
+    document.getElementById('e-name').value=p.name||'';
+    document.getElementById('e-empid').value=p.employee_id||'';
+    document.getElementById('e-dept').value=p.department||'';
+    document.getElementById('e-role').value=p.role||'';
+    document.getElementById('e-email').value=p.email||'';
+    document.getElementById('e-phone').value=p.phone||'';
+    document.getElementById('e-access').value=p.access_level||1;
+    document.getElementById('e-active').value=p.is_active||1;
+    document.getElementById('e-notes').value=p.notes||'';
+    document.getElementById('editModal').classList.add('show');
+  }catch(e){toast('Failed to load person','error');}
+}
+async function saveEdit(){
+  const id=document.getElementById('e-id').value;
+  const data={name:document.getElementById('e-name').value,employee_id:document.getElementById('e-empid').value||null,department:document.getElementById('e-dept').value,role:document.getElementById('e-role').value,email:document.getElementById('e-email').value,phone:document.getElementById('e-phone').value,access_level:parseInt(document.getElementById('e-access').value),is_active:parseInt(document.getElementById('e-active').value),notes:document.getElementById('e-notes').value};
+  try{const r=await fetch('/api/persons/'+id,{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(d.success){toast('✅ Person updated','success');closeEdit();loadPersons();}else toast(d.error||'Update failed','error');}
+  catch(e){toast('Backend offline','error');}
+}
+function closeEdit(){document.getElementById('editModal').classList.remove('show');}
+
+// Logs
+async function loadLogs(){
+  try{const logs=await fetch('/api/logs?limit=100',{credentials:'include'}).then(r=>r.json());const b=document.getElementById('logsBody');
+    if(!logs.length){b.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:26px;">No detections yet</td></tr>';return;}
+    b.innerHTML=logs.map(l=>`<tr><td style="color:var(--dim)">${l.id}</td><td>${l.person_name||'—'}</td><td><span class="pill ${l.status}">${l.status.toUpperCase()}</span></td><td style="font-family:'Share Tech Mono',monospace">${l.confidence?l.confidence.toFixed(1)+'%':'—'}</td><td style="color:var(--dim)">${l.location||'—'}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--dim);font-size:10px">${l.camera_id||'—'}</td><td style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)">${new Date(l.timestamp).toLocaleString()}</td></tr>`).join('');}
+  catch(e){document.getElementById('logsBody').innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--warn);padding:26px;">⚡ Backend offline</td></tr>';}
+}
+
+// Alerts
+async function loadAlerts(){
+  try{const alerts=await fetch('/api/alerts',{credentials:'include'}).then(r=>r.json());const c=document.getElementById('alertsList');
+    if(!alerts.length){c.innerHTML='<div style="color:var(--dim);font-family:Share Tech Mono,monospace;font-size:11px;padding:20px;">No alerts</div>';return;}
+    c.innerHTML=alerts.map(a=>`<div class="alert-card ${a.is_read?'read':'unread'}"><div class="alert-dot ${a.severity||'medium'}"></div><div style="flex:1"><div style="font-size:13px;color:var(--text)">${a.message}</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);margin-top:3px">${a.location||''} · ${new Date(a.timestamp).toLocaleString()}</div></div>${!a.is_read?`<button onclick="markRead(${a.id})" style="background:none;border:1px solid var(--border);color:var(--dim);padding:4px 9px;border-radius:4px;cursor:pointer;font-size:9px;font-family:'Share Tech Mono',monospace">✓ READ</button>`:'<span style="font-family:Share Tech Mono,monospace;font-size:8px;color:var(--dim)">READ</span>'}</div>`).join('');
+    const unread=alerts.filter(a=>!a.is_read).length;
+    const badge=document.getElementById('alertBadge');
+    if(unread>0){badge.textContent=unread;badge.style.display='inline';}else badge.style.display='none';
+  }catch(e){document.getElementById('alertsList').innerHTML='<div style="color:var(--warn);font-family:Share Tech Mono,monospace;font-size:11px;padding:20px;">⚡ Backend offline</div>';}
+}
+async function markRead(id){await fetch('/api/alerts/'+id+'/read',{method:'PUT',credentials:'include'});loadAlerts();}
+async function markAllRead(){await fetch('/api/alerts/read-all',{method:'PUT',credentials:'include'});toast('All alerts marked read');loadAlerts();}
+
+// Admins
+async function loadAdmins(){
+  try{const admins=await fetch('/api/admins',{credentials:'include'}).then(r=>r.json());const b=document.getElementById('adminsBody');
+    b.innerHTML=admins.map(a=>`<tr><td style="color:var(--dim)">${a.id}</td><td style="font-family:'Share Tech Mono',monospace">${a.username}</td><td>${a.full_name||'—'}</td><td style="font-size:11px;color:var(--dim)">${a.email}</td><td><span class="badge badge-level">${a.role}</span></td><td><span class="badge ${a.is_active?'badge-active':'badge-inactive'}">${a.is_active?'ACTIVE':'DISABLED'}</span></td><td style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)">${a.last_login?new Date(a.last_login).toLocaleString():'Never'}</td><td><button onclick="toggleAdmin(${a.id})" style="background:none;border:1px solid var(--border);color:var(--dim);padding:4px 9px;border-radius:4px;cursor:pointer;font-size:9px;font-family:'Share Tech Mono',monospace">${a.is_active?'DISABLE':'ENABLE'}</button></td></tr>`).join('');}
+  catch(e){document.getElementById('adminsBody').innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--warn);padding:26px;">⚡ Backend offline</td></tr>';}
+}
+async function toggleAdmin(id){
+  try{const r=await fetch(`/api/admins/${id}/toggle`,{method:'PUT',credentials:'include'});const d=await r.json();if(d.success){toast('Admin status updated');loadAdmins();}else toast(d.error,'error');}
+  catch(e){toast('Backend offline','error');}
+}
+
+// ═══ LOCATIONS ═══
+let allLocations=[];
+async function loadLocations(){
+  try{const r=await fetch('/api/locations',{credentials:'include'});allLocations=await r.json();renderLocations();}
+  catch(e){allLocations=[{id:1,name:'Main Entrance',icon:'🚪',description:'',is_builtin:1},{id:2,name:'Server Room',icon:'🖥️',description:'',is_builtin:1},{id:3,name:'Lab Access',icon:'🔬',description:'',is_builtin:1},{id:4,name:'Emergency Exit',icon:'🚨',description:'',is_builtin:1}];renderLocations();}
+}
+function renderLocations(){
+  const g=document.getElementById('locationsList');if(!g)return;
+  if(!allLocations.length){g.innerHTML='<div style="color:var(--dim);font-family:Share Tech Mono,monospace;font-size:11px;padding:20px;">No locations.</div>';return;}
+  g.innerHTML=allLocations.map(l=>`<div class="loc-card">
+    ${l.is_builtin?'<span style="position:absolute;top:9px;right:9px;background:rgba(0,102,255,.1);color:#66aaff;border:1px solid rgba(0,102,255,.18);padding:2px 6px;border-radius:3px;font-family:Share Tech Mono,monospace;font-size:7px">DEFAULT</span>':''}
+    <div style="font-size:28px;margin-bottom:8px">${l.icon||'📍'}</div>
+    <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:3px">${l.name}</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-bottom:11px">${l.description||'—'}</div>
+    <div style="display:flex;gap:6px">
+      <button onclick="editLoc(${l.id})" style="flex:1;padding:6px;border-radius:5px;background:rgba(0,102,255,.07);color:#66aaff;border:1px solid rgba(0,102,255,.14);font-family:'Share Tech Mono',monospace;font-size:8px;cursor:pointer">✏ EDIT</button>
+      <button onclick="deleteLoc(${l.id},'${l.name}')" style="padding:6px 10px;border-radius:5px;background:rgba(255,34,68,.06);color:var(--danger);border:1px solid rgba(255,34,68,.14);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer">🗑</button>
+    </div>
+  </div>`).join('');
+}
+function selLocIcon(btn,icon){document.querySelectorAll('.icp').forEach(b=>{b.style.border='1px solid var(--border)';b.style.background='var(--panel)';});btn.style.border='2px solid var(--accent)';btn.style.background='rgba(0,245,255,.07)';document.getElementById('loc-icon').value=icon;}
+function openLocModal(){document.getElementById('loc-id').value='';document.getElementById('loc-name').value='';document.getElementById('loc-desc').value='';document.getElementById('loc-icon').value='🚪';document.getElementById('locModalTitle').textContent='ADD LOCATION';document.getElementById('locMsg').style.display='none';document.querySelectorAll('.icp').forEach((b,i)=>{b.style.border=i===0?'2px solid var(--accent)':'1px solid var(--border)';b.style.background=i===0?'rgba(0,245,255,.07)':'var(--panel)';});document.getElementById('locModal').classList.add('show');}
+function editLoc(id){const l=allLocations.find(x=>x.id===id);if(!l)return;document.getElementById('loc-id').value=id;document.getElementById('loc-name').value=l.name;document.getElementById('loc-desc').value=l.description||'';document.getElementById('loc-icon').value=l.icon||'🚪';document.getElementById('locModalTitle').textContent='EDIT LOCATION';document.getElementById('locModal').classList.add('show');document.querySelectorAll('.icp').forEach(b=>{const s=b.dataset.ico===l.icon;b.style.border=s?'2px solid var(--accent)':'1px solid var(--border)';b.style.background=s?'rgba(0,245,255,.07)':'var(--panel)';});}
+function closeLocModal(){document.getElementById('locModal').classList.remove('show');}
+async function saveLoc(){
+  const id=document.getElementById('loc-id').value,name=document.getElementById('loc-name').value.trim(),description=document.getElementById('loc-desc').value.trim(),icon=document.getElementById('loc-icon').value||'📍';
+  if(!name){showModalMsg('locMsg','Name required','error');return;}
+  try{const r=await fetch(id?`/api/locations/${id}`:'/api/locations',{method:id?'PUT':'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,description,icon})});const d=await r.json();if(d.success||d.id){toast('✅ Location saved','success');closeLocModal();loadLocations();}else showModalMsg('locMsg',d.error||'Save failed','error');}
+  catch(e){showModalMsg('locMsg','Backend offline','error');}
+}
+async function deleteLoc(id,name){if(!confirm(`Delete "${name}"?`))return;try{await fetch(`/api/locations/${id}`,{method:'DELETE',credentials:'include'});toast('Location deleted','warn');loadLocations();}catch(e){toast('Error','error');}}
+function showModalMsg(id,msg,type){const el=document.getElementById(id);el.textContent=(type==='error'?'❌ ':'✅ ')+msg;el.style.display='block';el.style.background=type==='error'?'rgba(255,34,68,.07)':'rgba(0,255,136,.07)';el.style.border='1px solid '+(type==='error'?'rgba(255,34,68,.2)':'rgba(0,255,136,.2)');el.style.color=type==='error'?'var(--danger)':'var(--success)';}
+
+// ═══ CAMERAS ═══
+let allCamerasAdmin=[];
+const camTypeLabels={webcam:'💻 Webcam',usb:'🔌 USB Camera',mobile:'📱 Mobile',cctv:'📹 CCTV/IP'};
+async function loadCamerasAdmin(){
+  try{const r=await fetch('/api/cameras',{credentials:'include'});allCamerasAdmin=await r.json();renderCamerasAdmin();}
+  catch(e){allCamerasAdmin=[];renderCamerasAdmin();}
+}
+function renderCamerasAdmin(){
+  const g=document.getElementById('camerasList');if(!g)return;
+  if(!allCamerasAdmin.length){g.innerHTML='<div style="color:var(--dim);font-family:Share Tech Mono,monospace;font-size:11px;padding:20px;">No cameras registered.</div>';return;}
+  g.innerHTML=allCamerasAdmin.map(c=>`<div class="cam-card ${c.is_active?'active-cam':''}">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+      <div style="width:38px;height:38px;border-radius:7px;background:linear-gradient(135deg,var(--accent2),#002299);display:flex;align-items:center;justify-content:center;font-size:17px">📹</div>
+      <div><div style="font-weight:600;font-size:13px;color:var(--text)">${c.name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:2px">📍 ${c.location}</div></div>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap">
+      <span class="badge badge-level">${camTypeLabels[c.cam_type]||c.cam_type||'—'}</span>
+      <span class="badge ${c.is_active?'badge-active':'badge-inactive'}">${c.is_active?'● ACTIVE':'○ INACTIVE'}</span>
+    </div>
+    ${c.stream_url?`<div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);margin-bottom:9px;word-break:break-all;background:var(--panel);padding:5px 8px;border-radius:4px;border:1px solid var(--border)">${c.stream_url}</div>`:''}
+    <div style="display:flex;gap:6px">
+      <button onclick="toggleCam(${c.id})" style="flex:1;padding:6px;border-radius:5px;background:${c.is_active?'rgba(255,170,0,.07)':'rgba(0,255,136,.07)'};color:${c.is_active?'var(--warn)':'var(--success)'};border:1px solid ${c.is_active?'rgba(255,170,0,.15)':'rgba(0,255,136,.15)'};font-family:'Share Tech Mono',monospace;font-size:8px;cursor:pointer">${c.is_active?'⏸ DISABLE':'▶ ENABLE'}</button>
+      <button onclick="editCam(${c.id})" style="flex:1;padding:6px;border-radius:5px;background:rgba(0,102,255,.07);color:#66aaff;border:1px solid rgba(0,102,255,.14);font-family:'Share Tech Mono',monospace;font-size:8px;cursor:pointer">✏ EDIT</button>
+      <button onclick="deleteCam(${c.id},'${c.name}')" style="padding:6px 10px;border-radius:5px;background:rgba(255,34,68,.06);color:var(--danger);border:1px solid rgba(255,34,68,.14);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer">🗑</button>
+    </div>
+  </div>`).join('');
+}
+function toggleUrlField(){document.getElementById('cam-url-wrap').style.display=document.getElementById('cam-type').value==='cctv'?'block':'none';}
+function openCamModal(){
+  document.getElementById('cam-id').value='';document.getElementById('cam-name').value='';document.getElementById('cam-url').value='';document.getElementById('cam-type').value='webcam';document.getElementById('cam-url-wrap').style.display='none';document.getElementById('camModalTitle').textContent='ADD CAMERA';document.getElementById('camMsg').style.display='none';
+  const sel=document.getElementById('cam-location');sel.innerHTML=allLocations.length?allLocations.map(l=>`<option value="${l.name}">${l.name}</option>`).join(''):'<option>Main Entrance</option><option>Server Room</option><option>Lab Access</option><option>Emergency Exit</option>';
+  document.getElementById('camModal').classList.add('show');
+}
+function editCam(id){
+  const c=allCamerasAdmin.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cam-id').value=id;document.getElementById('cam-name').value=c.name;document.getElementById('cam-url').value=c.stream_url||'';document.getElementById('cam-type').value=c.cam_type||'webcam';document.getElementById('cam-url-wrap').style.display=c.cam_type==='cctv'?'block':'none';document.getElementById('camModalTitle').textContent='EDIT CAMERA';
+  const sel=document.getElementById('cam-location');sel.innerHTML=allLocations.length?allLocations.map(l=>`<option value="${l.name}" ${l.name===c.location?'selected':''}>${l.name}</option>`).join(''):'<option>Main Entrance</option>';
+  document.getElementById('camModal').classList.add('show');
+}
+function closeCamModal(){document.getElementById('camModal').classList.remove('show');}
+async function saveCam(){
+  const id=document.getElementById('cam-id').value,name=document.getElementById('cam-name').value.trim(),location=document.getElementById('cam-location').value,cam_type=document.getElementById('cam-type').value,stream_url=document.getElementById('cam-url').value.trim();
+  if(!name){showModalMsg('camMsg','Camera name required','error');return;}
+  if(cam_type==='cctv'&&!stream_url){showModalMsg('camMsg','Stream URL required for CCTV','error');return;}
+  try{const r=await fetch(id?`/api/cameras/${id}`:'/api/cameras',{method:id?'PUT':'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,location,cam_type,stream_url,is_active:1})});const d=await r.json();if(d.success||d.id){toast('✅ Camera saved','success');closeCamModal();loadCamerasAdmin();}else showModalMsg('camMsg',d.error||'Save failed','error');}
+  catch(e){showModalMsg('camMsg','Backend offline','error');}
+}
+async function toggleCam(id){try{const r=await fetch(`/api/cameras/${id}/toggle`,{method:'PUT',credentials:'include'});const d=await r.json();if(d.success){loadCamerasAdmin();toast('Camera updated','success');}else toast(d.error,'error');}catch(e){toast('Error','error');}}
+async function deleteCam(id,name){if(!confirm(`Remove camera "${name}"?`))return;try{await fetch(`/api/cameras/${id}`,{method:'DELETE',credentials:'include'});toast('Camera removed','warn');loadCamerasAdmin();}catch(e){toast('Error','error');}}
+
+// Modal close on backdrop
+['editModal','locModal','camModal'].forEach(id=>document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['editModal','locModal','camModal'].forEach(id=>document.getElementById(id).classList.remove('show'));});
+</script>
+</body>
+</html>
